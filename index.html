@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invitación Especial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Playfair Display', 'Georgia', serif;
+            background: #2a2a2a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            perspective: 1500px;
+            position: relative;
+            padding-top: 250px;
+        }
+
+        .envelope-wrapper {
+            width: 420px;
+            height: 280px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.4s ease;
+        }
+
+        .envelope-wrapper:hover:not(.opened) {
+            transform: translateY(-8px);
+        }
+
+        /* Sobre principal */
+        .envelope-body {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #1c1c1c 0%, #0f0f0f 100%);
+            position: relative;
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.9),
+                inset 0 1px 0 rgba(255,255,255,0.03);
+            border: 1px solid rgba(139, 115, 85, 0.3);
+        }
+
+        /* Solapa superior - estilo referencia con líneas diagonales */
+        .envelope-flap {
+            position: absolute;
+            width: 100%;
+            height: 0;
+            top: 0;
+            left: 0;
+            border-left: 210px solid transparent;
+            border-right: 210px solid transparent;
+            border-top: 140px solid #0f0f0f;
+            transform-origin: top center;
+            transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        /* Líneas diagonales en la solapa */
+        .envelope-flap::before {
+            content: '';
+            position: absolute;
+            top: -140px;
+            left: -210px;
+            width: 210px;
+            height: 140px;
+            border-right: 1px solid rgba(139, 115, 85, 0.3);
+            transform: skewY(33.7deg);
+            transform-origin: bottom right;
+        }
+
+        .envelope-flap::after {
+            content: '';
+            position: absolute;
+            top: -140px;
+            right: -210px;
+            width: 210px;
+            height: 140px;
+            border-left: 1px solid rgba(139, 115, 85, 0.3);
+            transform: skewY(-33.7deg);
+            transform-origin: bottom left;
+        }
+
+        .envelope-wrapper.opened .envelope-flap {
+            transform: rotateX(-180deg);
+        }
+
+        /* Sello minimalista */
+        .wax-seal {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(145deg, #8b7355 0%, #6b5945 100%);
+            border-radius: 50%;
+            top: 100%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 
+                0 4px 15px rgba(139, 115, 85, 0.4),
+                inset 0 1px 2px rgba(255,255,255,0.1);
+            border: 1px solid rgba(107, 89, 69, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 11;
+            transition: all 0.4s ease;
+        }
+
+        .wax-seal::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0,0,0,0.3);
+            border-radius: 50%;
+        }
+
+        .envelope-wrapper.opened .wax-seal {
+            transform: translate(-50%, -50%) scale(0.9);
+            opacity: 0.6;
+        }
+
+        /* Detalles sutiles en el sobre */
+        .envelope-detail {
+            position: absolute;
+            width: 1px;
+            height: 180px;
+            background: linear-gradient(180deg, 
+                transparent 0%, 
+                rgba(139, 115, 85, 0.1) 20%,
+                rgba(139, 115, 85, 0.2) 50%,
+                rgba(139, 115, 85, 0.1) 80%,
+                transparent 100%);
+            top: 50px;
+        }
+
+        .detail-left {
+            left: 60px;
+        }
+
+        .detail-right {
+            right: 60px;
+        }
+
+        /* Texto elegante en el sobre */
+        .envelope-text {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(139, 115, 85, 0.6);
+            font-size: 14px;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        /* La carta */
+        .letter {
+            width: 380px;
+            background: linear-gradient(145deg, #1a1a1a 0%, #0f0f0f 100%);
+            padding: 50px 40px;
+            position: absolute;
+            top: 40px;
+            left: 20px;
+            z-index: 15;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.9);
+            transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.9s ease;
+            transform: translateY(0);
+            opacity: 0;
+            border: 1px solid rgba(139, 115, 85, 0.4);
+        }
+
+        .envelope-wrapper.opened .letter {
+            transform: translateY(-240px);
+            opacity: 1;
+        }
+
+        /* Marco interior sutil */
+        .letter-frame {
+            border: 1px solid rgba(139, 115, 85, 0.25);
+            padding: 35px;
+            position: relative;
+        }
+
+        .letter-frame::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 1px solid rgba(139, 115, 85, 0.15);
+            pointer-events: none;
+        }
+
+        /* Ornamento superior */
+        .ornament-top {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(139, 115, 85, 0.5) 50%, 
+                transparent 100%);
+            margin: 0 auto 25px;
+        }
+
+        .ornament-top::before,
+        .ornament-top::after {
+            content: '◆';
+            position: absolute;
+            color: rgba(139, 115, 85, 0.4);
+            font-size: 8px;
+            top: -4px;
+        }
+
+        .ornament-top::before {
+            left: -10px;
+        }
+
+        .ornament-top::after {
+            right: -10px;
+        }
+
+        .letter h1 {
+            color: rgba(139, 115, 85, 0.9);
+            font-size: 26px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .letter p {
+            color: rgba(200, 200, 200, 0.85);
+            line-height: 1.9;
+            margin-bottom: 16px;
+            font-size: 14px;
+            text-align: justify;
+            font-weight: 300;
+            letter-spacing: 0.3px;
+        }
+
+        .letter .date {
+            color: rgba(139, 115, 85, 0.8);
+            font-weight: 400;
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            line-height: 2;
+            letter-spacing: 1px;
+        }
+
+        .divider {
+            width: 80px;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(139, 115, 85, 0.4) 50%, 
+                transparent 100%);
+            margin: 25px auto;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '✦';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(139, 115, 85, 0.4);
+            font-size: 10px;
+            background: #0f0f0f;
+            padding: 0 8px;
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(139, 115, 85, 0.5);
+            font-size: 13px;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 0.4s ease;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        .envelope-wrapper.opened ~ .instruction {
+            opacity: 0;
+        }
+
+        @keyframes subtle-float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .envelope-wrapper:not(.opened) {
+            animation: subtle-float 5s ease-in-out infinite;
+        }
+
+        .closing {
+            text-align: center;
+            margin-top: 25px;
+            font-style: italic;
+            color: rgba(139, 115, 85, 0.7);
+            font-size: 13px;
+            letter-spacing: 0.3px;
+        }
+
+        .register-btn {
+            display: block;
+            margin: 30px auto 0;
+            padding: 12px 30px;
+            background: linear-gradient(145deg, #8b7355 0%, #6b5945 100%);
+            color: #f0f0f0;
+            text-decoration: none;
+            text-align: center;
+            border: 1px solid rgba(139, 115, 85, 0.5);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            font-weight: 400;
+        }
+
+        .register-btn:hover {
+            background: linear-gradient(145deg, #9b8365 0%, #7b6955 100%);
+            box-shadow: 0 6px 20px rgba(139, 115, 85, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .register-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="envelope-wrapper" id="envelope">
+            <!-- Cuerpo del sobre -->
+            <div class="envelope-body">
+                <div class="envelope-detail detail-left"></div>
+                <div class="envelope-detail detail-right"></div>
+                <div class="envelope-text">Invitation</div>
+            </div>
+
+            <!-- Solapa superior con sello -->
+            <div class="envelope-flap">
+                <div class="wax-seal"></div>
+            </div>
+
+            <!-- La carta -->
+            <div class="letter">
+                <div class="letter-frame">
+                    <div class="ornament-top"></div>
+                    
+                    <h1>Estimados Rappers</h1>
+                    
+                    <p>Están cordialmente invitados al "Paradox Live Battle". Que se realizará próximamente en el CLUB LATAM.</p>
+                    
+                    <div class="divider"></div>
+                    
+                    <p class="closing" style="font-style: italic; letter-spacing: 0.5px;">Ven y demuestra tus habilidades</p>
+                    
+                    <a href="https://forms.gle/jyT9xary5Hx13Rw8A" target="_blank" class="register-btn">Confirmar Asistencia</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instruction">Toca para abrir</div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        
+        envelope.addEventListener('click', function() {
+            this.classList.toggle('opened');
+        });
+    </script>
+</body>
+</html>
